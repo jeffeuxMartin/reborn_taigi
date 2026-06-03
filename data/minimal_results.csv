@@ -1,0 +1,6 @@
+﻿item_id,created_at,opt_empty,opt_incomplete,opt_intent_mismatch,opt_weird,weird_note
+1,2026-06-04T03:07:41,1,0,0,0,
+2,2026-06-04T03:07:45,1,1,0,0,
+3,2026-06-04T03:08:02,0,0,1,1,
+4,2026-06-04T03:08:07,0,0,1,1,abc
+5,2026-06-04T03:08:11,0,0,1,0,asfe
