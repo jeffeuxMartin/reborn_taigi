@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 
+SOURCE_PATH = Path("data/data_source.csv")
 OUT_PATH = Path("data/minimal_results.csv")
 
 COLUMNS = [
@@ -25,11 +26,19 @@ app = FastAPI(title="Minimal QC Data API")
 
 
 class SubmitPayload(BaseModel):
+    item_id: int
+
     opt_empty: bool = False
     opt_incomplete: bool = False
     opt_intent_mismatch: bool = False
     opt_weird: bool = False
     weird_note: str = ""
+
+
+def load_source() -> pd.DataFrame:
+    if not SOURCE_PATH.exists():
+        raise FileNotFoundError(f"Source file not found: {SOURCE_PATH}")
+    return pd.read_csv(SOURCE_PATH, dtype=str, keep_default_na=False)
 
 
 def load_results() -> pd.DataFrame:
@@ -69,12 +78,8 @@ def results():
 def submit(payload: SubmitPayload):
     df = load_results()
 
-    if df.empty:
-        item_id = 1
-    else:
-        numeric_ids = pd.to_numeric(df["item_id"], errors="coerce").dropna()
-        item_id = int(numeric_ids.max()) + 1 if len(numeric_ids) else 1
-
+    item_id = payload.item_id
+    
     row = {
         "item_id": item_id,
         "created_at": datetime.now().isoformat(timespec="seconds"),
@@ -91,4 +96,31 @@ def submit(payload: SubmitPayload):
     return {
         "ok": True,
         "item_id": item_id,
+    }
+
+
+@app.get("/next")
+def next_item():
+    source = load_source()
+    results = load_results()
+
+    done_ids = set(
+        pd.to_numeric(
+            results["item_id"],
+            errors="coerce",
+        )
+        .dropna()
+        .astype(int)
+    )
+
+    for item_id in source["item_id"]:
+        item_id = int(item_id)
+
+        if item_id not in done_ids:
+            return {
+                "item_id": item_id
+            }
+
+    return {
+        "item_id": None
     }
