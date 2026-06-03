@@ -2,9 +2,9 @@ import gspread
 import pandas as pd
 from google.oauth2.service_account import Credentials
 
-SPREADSHEET_ID = "PUT_YOUR_SHEET_ID_HERE"
+SPREADSHEET_ID = "1CqJKIASylPiza2ftFki4EzwKigj0kheK_fn0nKCSog4"
 
-SOURCE_SHEET = "source"
+SOURCE_SHEET = "sourceData"
 RESULT_SHEET = "results"
 
 SCOPES = [
