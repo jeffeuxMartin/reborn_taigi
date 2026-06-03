@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import gspread
 import pandas as pd
 from google.oauth2.service_account import Credentials
@@ -12,12 +14,23 @@ SCOPES = [
 ]
 
 
-def _gc():
-    creds = Credentials.from_service_account_file(
-        "service_account.json",
+def _credentials():
+    if Path("service_account.json").exists():
+        return Credentials.from_service_account_file(
+            "service_account.json",
+            scopes=SCOPES,
+        )
+
+    import streamlit as st
+
+    return Credentials.from_service_account_info(
+        dict(st.secrets["gcp_service_account"]),
         scopes=SCOPES,
     )
-    return gspread.authorize(creds)
+
+
+def _gc():
+    return gspread.authorize(_credentials())
 
 
 def _sheet(name):
